@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volleyball Stats Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 30px;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 12px 24px;
+      background: #2c2c2c;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s ease;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .tab:hover {
+      background: #3a3a3a;
+      transform: translateY(-2px);
+    }
+
+    .tab.active {
+      background: #ff6b6b;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .tab-content {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeNbr 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .card-wrapper {
+      flex: 0 0 350px;
+      perspective: 1000px;
+    }
+
+    .card {
+      background: #2c2c2c;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      transition: transform 0.5s ease, opacity 0.5s ease;
+      transform-style: preserve-3d;
+    }
+
+    .card.flip {
+      transform: rotateY(360deg);
+    }
+
+    .card:hover {
+      transform: translateY(-5px) scale(1.02);
+    }
+
+    .card img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid;
+      margin-bottom: 15px;
+      transition: border-color 0.3s ease;
+    }
+
+    #playerName {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      transition: color 0.3s ease;
+    }
+
+    #playerStats {
+      font-size: 1rem;
+      margin-bottom: 15px;
+      line-height: 1.6;
+    }
+
+    #hexagon {
+      width: 200px;
+      height: 200px;
+      margin: 15px auto;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 0 10px;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background: #ff6b6b;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #e55a5a;
+      transform: translateY(-2px);
+    }
+
+    .search-bar {
+      margin-bottom: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #2c2c2c;
+      color: #ffffff;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-bar input::placeholder {
+      color: #888;
+    }
+
+    .leaderboard {
+      background: #2c2c2c;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      max-width: 800px;
+      margin: 0 auto;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #ffffff;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+    }
+
+    th {
+      background: #3a3a3a;
+      font-weight: 600;
+    }
+
+    tbody tr {
+      transition: all 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: #ff6b6b33;
+    }
+
+    .gold {
+      background: linear-gradient(45deg, #FFD700, #FFEC8B);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: bold;
+      text-shadow: 0 0 5px rgba(255, 215, 0, 0.7);
+    }
+
+    @media (max-width: 600px) {
+      .card-wrapper {
+        flex: 0 0 300px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .card img {
+        width: 100px;
+        height: 100px;
+      }
+
+      #hexagon {
+        width: 150px;
+        height: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Volleyball Stats Dashboard</h1>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search players...">
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="info">Player Info</div>
+    <div class="tab" data-tab="leaderboard">Leaderboard</div>
+  </div>
+
+  <div class="tab-content active" id="info">
+    <div class="card-container">
+      <button id="prevPlayer">&lt;</button>
+      <div class="card-wrapper">
+        <div class="card" id="playerCard">
+          <img id="profilePic" src="" alt="Profile Picture">
+          <div id="playerName">Select a Player</div>
+          <div id="playerStats"></div>
+          <p><strong>Overall:</strong> <span id="playerGrade"></span></p>
+          <svg id="hexagon" viewBox="0 0 200 200">
+            <polygon id="hex" fill="url(#grad)"></polygon>
+            <polygon id="outerHex" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"></polygon>
+            <defs>
+              <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#ff6b6b;stopFACILITATOR: stop-color:#e55a5a;stop-opacity:0.7" />
+                <stop offset="100%" style="stop-color:#e55a5a;stop-opacity:0.4" />
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#FFD700;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#FFEC8B;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+      <button id="nextPlayer">&gt;</button>
+    </div>
+  </div>
+
+  <div class="tab-content" id="leaderboard">
+    <div class="leaderboard">
+      <table id="leaderboardTable">
+        <thead><tr><th>Rank</th><th>Name</th><th>Overall</th><th>Avg</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const players = [
+      {name: 'Mazin', spike: 85, receive: 65, set: 68, blocking: 50, intelligence: 75, serve: 70, color: '#1e3a8a', pic: 'https://i.pravatar.cc/100?img=1'},
+      {name: 'Vix', spike: 85, receive: 71, set: 60, blocking: 42, intelligence: 92, serve: 70, color: '#6b7280', pic: 'https://i.pravatar.cc/100?img=2'},
+      {name: 'Shamoun', spike: 70, receive: 68, set: 66, blocking: 55, intelligence: 70, serve: 60, color: '#7c3aed', pic: 'https://i.pravatar.cc/100?img=3'},
+      {name: 'Baydos', spike: 65, receive: 72, set: 58, blocking: 60, intelligence: 65, serve: 62, color: '#dc2626', pic: 'https://i.pravatar.cc/100?img=4'},
+      {name: 'Exq', spike: 60, receive: 62, set: 60, blocking: 50, intelligence: 60, serve: 58, color: '#60a5fa', pic: 'https://i.pravatar.cc/100?img=5'},
+      {name: 'Leo', spike: 58, receive: 55, set: 50, blocking: 45, intelligence: 60, serve: 55, color: '#000000', pic: 'https://i.pravatar.cc/100?img=6'}
+    ];
+
+    const skills = ['spike', 'serve', 'blocking', 'receive', 'intelligence', 'set'];
+    let currentIndex = 0;
+
+    function calcOverall(p) {
+      const avg = skills.reduce((sum, s) => sum + p[s], 0) / skills.length;
+      return getGrade(avg);
+    }
+
+    function skillGrade(v) {
+      return getGrade(v);
+    }
+
+    function getGrade(val) {
+      if (val >= 95) return 'S+';
+      if (val >= 90) return 'S';
+      if (val >= 80) return 'A';
+      if (val >= 70) return 'B';
+      if (val >= 60) return 'C';
+      if (val >= 50) return 'D';
+      if (val >= 40) return 'E';
+      return 'F';
+    }
+
+    function renderPlayer(index) {
+      const p = players[index];
+      const card = document.getElementById('playerCard');
+      card.classList.add('flip');
+      setTimeout(() => card.classList.remove('flip'), 500);
+
+      const playerNameEl = document.getElementById('playerName');
+      playerNameEl.textContent = p.name;
+      playerNameEl.style.color = p.color;
+
+      const profilePic = document.getElementById('profilePic');
+      profilePic.src = p.pic;
+      profilePic.style.borderColor = p.color;
+
+      const statsEl = document.getElementById('playerStats');
+      statsEl.innerHTML = skills.map(s => {
+        let grade = skillGrade(p[s]);
+        let statValue = p[s];
+        if (p[s] >= 90) statValue = `<span class="gold">${p[s]}</span>`;
+        if (grade === 'S' || grade === 'S+') grade = `<span class="gold">${grade}</span>`;
+        return `${s.charAt(0).toUpperCase() + s.slice(1)}: ${statValue} (${grade})`;
+      }).join('<br>');
+
+      const overallEl = document.getElementById('playerGrade');
+      let overall = calcOverall(p);
+      if (overall === 'S' || overall === 'S+') overall = `<span class="gold">${overall}</span>`;
+      overallEl.innerHTML = overall;
+
+      renderHex(p);
+    }
+
+    function renderHex(player) {
+      const svg = document.getElementById('hexagon');
+      const hex = document.getElementById('hex');
+      const outerHex = document.getElementById('outerHex');
+      svg.querySelectorAll('circle, text, line').forEach(el => el.remove());
+
+      const cx = 100, cy = 100, r = 80;
+      const angleMap = [-90, -30, 30, 90, 150, 210];
+
+      // Outer reference hexagon
+      const outerPoints = angleMap.map(a => {
+        const rad = a * Math.PI / 180;
+        const x = cx + r * Math.cos(rad);
+        const y = cy + r * Math.sin(rad);
+        return `${x},${y}`;
+      }).join(' ');
+      outerHex.setAttribute('points', outerPoints);
+
+      // Axes (lines connecting opposite corners)
+      angleMap.forEach((a, i) => {
+        if (i < 3) {
+          const rad1 = a * Math.PI / 180;
+          const rad2 = (a + 180) * Math.PI / 180;
+          const x1 = cx + r * Math.cos(rad1);
+          const y1 = cy + r * Math.sin(rad1);
+          const x2 = cx + r * Math.cos(rad2);
+          const y2 = cy + r * Math.sin(rad2);
+          const line = document.createElementNS("http://www.w3.org/2000/svg", 'line');
+          line.setAttribute('x1', x1);
+          line.setAttribute('y1', y1);
+          line.setAttribute('x2', x2);
+          line.setAttribute('y2', y2);
+          line.setAttribute('stroke', '#ffffff');
+          line.setAttribute('stroke-width', '1');
+          line.setAttribute('stroke-opacity', '0.2');
+          svg.appendChild(line);
+        }
+      });
+
+      // Player stat hexagon
+      const newPoints = skills.map((s, i) => {
+        const a = angleMap[i] * Math.PI / 180;
+        const scale = player[s] / 99;
+        const x = cx + r * scale * Math.cos(a);
+        const y = cy + r * scale * Math.sin(a);
+        return [x, y];
+      });
+
+      const oldPoints = hex.getAttribute('points') ? hex.getAttribute('points').split(' ').map(p => p.split(',').map(Number)) : newPoints;
+      let t = 0;
+      function animate() {
+        t += 0.05;
+        if (t > 1) t = 1;
+        const interpPoints = newPoints.map((p, i) => {
+          const ox = oldPoints[i][0], oy = oldPoints[i][1];
+          return `${ox + (p[0] - ox) * t},${oy + (p[1] - oy) * t}`;
+        });
+        hex.setAttribute('points', interpPoints.join(' '));
+        if (t < 1) requestAnimationFrame(animate);
+      }
+      animate();
+
+      // Skill circles and labels
+      skills.forEach((s, i) => {
+        const a = angleMap[i] * Math.PI / 180;
+        const scale = player[s] / 99;
+        const x = cx + r * scale * Math.cos(a);
+        const y = cy + r * scale * Math.sin(a);
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", 'circle');
+        circle.setAttribute('cx', x);
+        circle.setAttribute('cy', y);
+        circle.setAttribute('r', 6);
+        circle.setAttribute('fill', player[s] >= 90 ? 'url(#goldGrad)' : player.color);
+        circle.setAttribute('title', `${s}: ${player[s]} (${skillGrade(player[s])})`);
+        svg.appendChild(circle);
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", 'text');
+        const labelOffset = 15;
+        text.setAttribute('x', cx + (r + labelOffset) * Math.cos(a));
+        text.setAttribute('y', cy + (r + labelOffset) * Math.sin(a));
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('dominant-baseline', 'middle');
+        text.setAttribute('font-size', '10');
+        text.setAttribute('fill', '#ffffff');
+        text.textContent = s;
+        svg.appendChild(text);
+      });
+    }
+
+    function renderLeaderboard(filteredPlayers = players) {
+      const tbody = document.querySelector('#leaderboardTable tbody');
+      tbody.innerHTML = '';
+      [...filteredPlayers].sort((a, b) => skills.reduce((sum, s) => sum + b[s], 0) / skills.length - skills.reduce((sum, s) => sum + a[s], 0) / skills.length)
+        .forEach((p, i) => {
+          const avg = Math.round(skills.reduce((sum, s) => sum + p[s], 0) / skills.length);
+          let overall = calcOverall(p);
+          let avgDisplay = avg;
+          if (avg >= 90) avgDisplay = `<span class="gold">${avg}</span>`;
+          if (overall === 'S' || overall === 'S+') overall = `<span class="gold">${overall}</span>`;
+          const row = document.createElement('tr');
+          row.innerHTML = `<td>${i + 1}</td><td style="color:${p.color}">${p.name}</td><td>${overall}</td><td>${avgDisplay}</td>`;
+          row.addEventListener('click', () => {
+            currentIndex = players.findIndex(player => player.name === p.name);
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector('.tab[data-tab="info"]').classList.add('active');
+            document.getElementById('info').classList.add('active');
+            renderPlayer(currentIndex);
+          });
+          tbody.appendChild(row);
+        });
+    }
+
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById(t.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('prevPlayer').addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + players.length) % players.length;
+      renderPlayer(currentIndex);
+    });
+
+    document.getElementById('nextPlayer').addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % players.length;
+      renderPlayer(currentIndex);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const searchTerm = e.target.value.toLowerCase();
+      const filteredPlayers = players.filter(p => p.name.toLowerCase().includes(searchTerm));
+      renderLeaderboard(filteredPlayers);
+    });
+
+    renderLeaderboard();
+    renderPlayer(currentIndex);
+  </script>
+</body>
+</html>
